@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaming Habit Tracker · Complete & Working</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --card-bg: #161b22;
+            --card-border: #30363d;
+            --text: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent: #3fb950;
+            --warning: #d2991d;
+            --danger: #f85149;
+            --blue: #58a6ff;
+            --purple: #a371f7;
+            --orange: #f0883e;
+            --pink: #db61a2;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s ease;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+        }
+        .header-left h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1c2129;
+            padding: 4px 10px;
+            border-radius: 40px;
+        }
+        .date-nav button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+        .date-nav button:hover {
+            background: #30363d;
+            color: #fff;
+        }
+        .current-date {
+            font-weight: 600;
+            min-width: 110px;
+            text-align: center;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        .today-btn {
+            font-size: 0.7rem;
+            color: var(--accent);
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .goals-summary {
+            font-size: 0.8rem;
+            display: flex;
+            gap: 8px;
+            color: var(--accent);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .total-badge {
+            background: linear-gradient(135deg, #1a2e1a, #0f2610);
+            border: 2px solid var(--accent);
+            border-radius: 50px;
+            padding: 8px 18px;
+            text-align: center;
+        }
+        .total-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .total-time {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1;
+        }
+        .has-time {
+            box-shadow: 0 0 20px rgba(63, 185, 80, 0.15);
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+        }
+        .card-header {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-aim {
+            background: var(--blue);
+        }
+        .dot-dm {
+            background: var(--orange);
+        }
+        .dot-alt {
+            background: var(--purple);
+        }
+        .dot-ranked {
+            background: var(--pink);
+        }
+        .dot-move {
+            background: var(--accent);
+        }
+        .checkin-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: flex-start;
+        }
+        .rating-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 180px;
+        }
+        .rating-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        select.rating-select {
+            background: #0d1117;
+            color: #fff;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            cursor: pointer;
+            width: 100%;
+            max-width: 320px;
+        }
+        .visual-scale {
+            display: flex;
+            gap: 4px;
+            margin-top: 2px;
+        }
+        .visual-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #1c2129;
+            border: 1px solid #30363d;
+            transition: background var(--transition);
+        }
+        .visual-dot.filled-red {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+        .visual-dot.filled-yellow {
+            background: var(--warning);
+            border-color: var(--warning);
+        }
+        .visual-dot.filled-green {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .feedback-message {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--warning);
+            background: rgba(210, 153, 29, 0.1);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border-left: 4px solid var(--warning);
+        }
+        .rest-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+        .rest-toggle label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        .rest-toggle input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--danger);
+        }
+        .habits-section.hidden-section {
+            display: none;
+        }
+        .timer-card {
+            background: #1c2129;
+            border: 1px solid #30363d;
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .timer-display {
+            font-size: 2rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: #fff;
+            min-width: 100px;
+        }
+        .timer-controls {
+            display: flex;
+            gap: 8px;
+        }
+        .timer-controls button {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-start {
+            background: var(--accent);
+            border: none;
+            color: #000;
+        }
+        .btn-stop {
+            background: var(--danger);
+            border: none;
+            color: #fff;
+        }
+        .btn-reset-timer {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: var(--text-secondary);
+        }
+        select.habit-select {
+            background: #0d1117;
+            color: #fff;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+        .habits-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 700px) {
+            .habits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .habit-item,
+        .movement-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: #1c2129;
+            border-radius: var(--radius-sm);
+            flex-wrap: wrap;
+            transition: all var(--transition);
+        }
+        .habit-item.goal-met-item {
+            background: #1a3320;
+            border: 1px solid var(--accent);
+        }
+        .habit-item.goal-pending-item {
+            background: #2a2510;
+            border: 1px solid var(--warning);
+        }
+        .custom-checkbox {
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid #484f58;
+            border-radius: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .custom-checkbox:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .custom-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 2px;
+            width: 5px;
+            height: 9px;
+            border: solid #fff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        .habit-label {
+            flex: 1;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .input-group input {
+            width: 48px;
+            padding: 6px 4px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+        .input-suffix {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        .time-subtotal {
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: 600;
+            min-width: 38px;
+            text-align: right;
+        }
+        .goal-icon {
+            margin-left: 2px;
+            font-size: 0.9rem;
+        }
+        .routines-container {
+            width: 100%;
+            margin-top: 6px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .routines-container.visible {
+            display: flex;
+        }
+        .routine-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .routine-row input {
+            flex: 1;
+            padding: 6px 8px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 0.8rem;
+        }
+        .remove-routine-btn {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: var(--text-secondary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+        .add-routine-btn {
+            background: transparent;
+            border: 1px dashed #484f58;
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            align-self: flex-start;
+        }
+        .movement-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .movement-item .time-badge {
+            background: #212830;
+            color: var(--text-secondary);
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        .movement-timer-display {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent);
+            min-width: 50px;
+            text-align: right;
+        }
+        .movement-timer-btn {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: var(--text-secondary);
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            margin-left: 4px;
+        }
+        .movement-timer-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .movement-timer-btn.active {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+        .movement-card.all-checked {
+            border-color: var(--accent) !important;
+            background: #1a3320 !important;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+        .history-table th,
+        .history-table td {
+            padding: 6px 4px;
+            text-align: center;
+            border-bottom: 1px solid #21262d;
+        }
+        .history-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            background: var(--card-bg);
+        }
+        .date-col {
+            text-align: left;
+            font-weight: 500;
+            color: #fff;
+        }
+        .total-col {
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .zero-col {
+            color: #484f58;
+        }
+        .goal-met-cell {
+            background: rgba(63, 185, 80, 0.08);
+        }
+        .goal-check {
+            color: var(--accent);
+            margin-left: 2px;
+            font-size: 0.8rem;
+        }
+        .rest-day-cell {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        .save-indicator {
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            padding: 2px;
+        }
+        .save-indicator.saved {
+            color: var(--accent);
+        }
+        .btn-reset {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+        }
+        .chart-container {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 12px;
+            margin-top: 4px;
+        }
+        .chart-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            font-size: 0.65rem;
+        }
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 2px;
+            background: #1c2129;
+            position: relative;
+        }
+        .heatmap-cell:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #30363d;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.6rem;
+            white-space: nowrap;
+            z-index: 10;
+        }
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+        }
+        .heatmap-legend .box {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 20px;
+            width: 90%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .modal h3 {
+            color: #fff;
+            font-size: 1rem;
+        }
+        .goal-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .goal-row label {
+            flex: 1;
+            font-size: 0.85rem;
+        }
+        .goal-row input[type="number"] {
+            width: 65px;
+            padding: 5px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            color: #fff;
+            text-align: center;
+        }
+        .goal-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .btn {
+            padding: 6px 14px;
+            border-radius: 5px;
+            border: 1px solid #30363d;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #000;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left"><h1><span>🎮</span> Gaming Tracker</h1></div>
+            <div class="date-nav">
+                <button id="btnPrevDay">←</button>
+                <span class="current-date" id="currentDateDisplay">Loading...</span>
+                <button id="btnNextDay">→</button>
+                <button class="today-btn" id="btnToday">Today</button>
+            </div>
+            <div class="header-right">
+                <div class="goals-summary" id="goalsSummary"></div>
+                <div class="total-badge" id="totalBadge">
+                    <div class="total-label">Total Time</div>
+                    <div class="total-time" id="totalTime">0m</div>
+                </div>
+                <button class="btn" id="btnOpenGoals">🎯 Goals</button>
+            </div>
+        </div>
+
+        <div class="card" id="dailyCheckinCard">
+            <div class="card-header">🧠 Daily Check‑in</div>
+            <div class="checkin-grid">
+                <div class="rating-group">
+                    <span class="rating-label">How much energy do you have?</span>
+                    <select class="rating-select" id="energySelect">
+                        <option value="0">— Select —</option>
+                        <option value="1">1 – I can barely move</option>
+                        <option value="2">2 – I'm tired but manageable</option>
+                        <option value="3">3 – Just average, not tired or energized</option>
+                        <option value="4">4 – I feel a bit pumped</option>
+                        <option value="5">5 – I'm brimming with energy!</option>
+                    </select>
+                    <div class="visual-scale" id="energyVisualScale"></div>
+                    <input type="hidden" id="energyRating" value="0">
+                </div>
+                <div class="rating-group">
+                    <span class="rating-label">Do you want to play?</span>
+                    <select class="rating-select" id="desireSelect">
+                        <option value="0">— Select —</option>
+                        <option value="1">1 – I experience dread just thinking about playing</option>
+                        <option value="2">2 – I feel obligated to play, so that I can improve</option>
+                        <option value="3">3 – I feel neutral. No strong emotions either way.</option>
+                        <option value="4">4 – I'm excited to try something new!</option>
+                        <option value="5">5 – I can't wait until I can start playing!</option>
+                    </select>
+                    <div class="visual-scale" id="desireVisualScale"></div>
+                    <input type="hidden" id="desireRating" value="0">
+                </div>
+                <div class="rest-toggle">
+                    <input type="checkbox" id="restDayCheck">
+                    <label for="restDayCheck">Rest Day</label>
+                </div>
+            </div>
+            <div class="feedback-message" id="feedbackMessage"></div>
+        </div>
+
+        <div class="timer-card" id="timerCard">
+            <select id="timerHabitSelect" class="habit-select">
+                <option value="aimbeast">Aimbeast</option>
+                <option value="deathmatches">Deathmatches</option>
+                <option value="altUnrated">Alt / Unrated</option>
+                <option value="ranked">Ranked</option>
+            </select>
+            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            <div class="timer-controls">
+                <button class="btn-start" id="btnTimerStart">Start</button>
+                <button class="btn-stop" id="btnTimerStop">Stop</button>
+                <button class="btn-reset-timer" id="btnTimerReset">Reset</button>
+            </div>
+        </div>
+
+        <div class="habits-section" id="habitsSection">
+            <div class="habits-grid">
+                <div class="card">
+                    <div class="card-header"><span class="dot dot-aim"></span> Aimbeast</div>
+                    <div class="habit-item" id="aimbeastItem">
+                        <input type="checkbox" class="custom-checkbox" id="aimbeastCheck">
+                        <span class="habit-label">Aimbeast</span>
+                        <span class="goal-icon" id="aimbeastGoalIcon"></span>
+                        <div class="input-group">
+                            <input type="number" id="aimbeastHours" min="0" value="0" placeholder="0"><span class="input-suffix">h</span>
+                            <input type="number" id="aimbeastMinutes" min="0" value="0" placeholder="0"><span class="input-suffix">m</span>
+                        </div>
+                        <span class="time-subtotal" id="aimbeastSubtotal">0m</span>
+                        <div class="routines-container" id="aimbeastRoutinesContainer"></div>
+                        <button class="add-routine-btn" id="addRoutineBtn" style="display:none;">+ Add routine</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="dot dot-dm"></span> Deathmatches <span style="font-weight:400;text-transform:none;">(7m)</span></div>
+                    <div class="habit-item" id="dmItem">
+                        <input type="checkbox" class="custom-checkbox" id="dmCheck">
+                        <span class="habit-label">Deathmatches</span>
+                        <span class="goal-icon" id="dmGoalIcon"></span>
+                        <div class="input-group">
+                            <input type="number" id="dmCount" min="0" value="0" placeholder="0"><span class="input-suffix">×</span>
+                        </div>
+                        <span class="time-subtotal" id="dmSubtotal">0m</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="dot dot-alt"></span> Alt / Unrated <span style="font-weight:400;text-transform:none;">(36m)</span></div>
+                    <div class="habit-item" id="altItem">
+                        <input type="checkbox" class="custom-checkbox" id="altCheck">
+                        <span class="habit-label">Alt/Unrated</span>
+                        <span class="goal-icon" id="altGoalIcon"></span>
+                        <div class="input-group">
+                            <input type="number" id="altCount" min="0" value="0" placeholder="0"><span class="input-suffix">×</span>
+                        </div>
+                        <span class="time-subtotal" id="altSubtotal">0m</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="dot dot-ranked"></span> Ranked <span style="font-weight:400;text-transform:none;">(36m)</span></div>
+                    <div class="habit-item" id="rankedItem">
+                        <input type="checkbox" class="custom-checkbox" id="rankedCheck">
+                        <span class="habit-label">Ranked</span>
+                        <span class="goal-icon" id="rankedGoalIcon"></span>
+                        <div class="input-group">
+                            <input type="number" id="rankedCount" min="0" value="0" placeholder="0"><span class="input-suffix">×</span>
+                        </div>
+                        <span class="time-subtotal" id="rankedSubtotal">0m</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card movement-card" id="movementCard">
+                <div class="card-header"><span class="dot dot-move"></span> Movement Routine</div>
+                <div class="movement-list" id="movementList"></div>
+                <div style="margin-top:10px; display:flex; justify-content:flex-end; align-items:center; gap:8px;">
+                    <span class="goal-icon" id="movementGoalIcon"></span>
+                    <span style="font-size:0.7rem;color:var(--text-secondary);">Subtotal:</span>
+                    <span style="font-weight:700;color:var(--accent);" id="movementSubtotal">0m</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-title">📈 Energy & Desire Trend (7 days)</div>
+            <svg id="trendChart" viewBox="0 0 600 120" preserveAspectRatio="xMidYMid meet" style="width:100%; height:auto; background:#0d1117; border-radius:6px;"></svg>
+        </div>
+
+        <div class="card">
+            <div class="card-header">🔥 30‑Day Activity Heatmap</div>
+            <div id="heatmapContainer" class="heatmap-grid"></div>
+            <div class="heatmap-legend">
+                <span>Less</span>
+                <span class="box" style="background:#1c2129;"></span>
+                <span class="box" style="background:#0e4429;"></span>
+                <span class="box" style="background:#006d32;"></span>
+                <span class="box" style="background:#26a641;"></span>
+                <span class="box" style="background:#39d353;"></span>
+                <span>More</span>
+            </div>
+        </div>
+
+        <div class="card history-card">
+            <div class="card-header">📅 Last 7 Days</div>
+            <table class="history-table" id="historyTable">
+                <thead><tr>
+                        <th class="date-col">Date</th><th>⚡</th><th>🎯</th><th>🛌</th>
+                        <th>Aim</th><th>DM</th><th>Alt</th><th>Rank</th><th>Mov</th><th>Total</th>
+                </tr></thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+            <div class="no-history" id="noHistory" style="display:none;">No data yet.</div>
+            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                <button class="btn-reset" id="btnResetDay">↺ Reset This Day</button>
+            </div>
+        </div>
+        <div class="save-indicator" id="saveIndicator">All data saved locally 💾</div>
+    </div>
+
+    <datalist id="routineSuggestions"></datalist>
+
+    <div class="modal-overlay" id="goalsModal">
+        <div class="modal">
+            <h3>🎯 Daily Goals (optional)</h3>
+            <div id="goalsForm">
+                <div class="goal-row"><label>Aimbeast (minutes)</label><input type="checkbox" id="goalEnableAimbeast"><input type="number" id="goalAimbeast" min="0" value="30"></div>
+                <div class="goal-row"><label>Deathmatches (count)</label><input type="checkbox" id="goalEnableDM"><input type="number" id="goalDM" min="0" value="5"></div>
+                <div class="goal-row"><label>Comp Games (Alt + Ranked)</label><input type="checkbox" id="goalEnableComp"><input type="number" id="goalComp" min="0" value="5"></div>
+                <div class="goal-row"><label>Movement routine (total min)</label><input type="checkbox" id="goalEnableMove"><input type="number" id="goalMove" min="0" value="30"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" id="btnCancelGoals">Cancel</button>
+                <button class="btn btn-primary" id="btnSaveGoals">Save Goals</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'gaming_tracker_data';
+            const GOALS_KEY = 'gaming_tracker_goals';
+            const DM_AVG = 7;
+            const GAME_AVG = 36;
+            const movementItems = [
+                { key: 'elevatedClicking', label: 'Elevated Clicking', minutes: 5 },
+                { key: 'overflickingMovement', label: 'Overflicking Movement', minutes: 10 },
+                { key: 'tracking360', label: '360 Tracking', minutes: 5 },
+                { key: 'sprayTransfer', label: 'Spray Transfer', minutes: 5 },
+                { key: 'overflickingCloseUp360', label: 'Overflicking Movement Close Up 360', minutes: 5 },
+                { key: 'overflickingCloseUp', label: 'Overflicking Movement Close Up', minutes: 5 }
+            ];
+
+            let currentDateKey = getTodayKey();
+            let currentGoals = getDefaultGoals();
+            let timerInterval = null;
+            let timerStartTime = null;
+            let timerElapsedSeconds = 0;
+            let movementTimer = { activeKey: null, remainingSeconds: 0, intervalId: null };
+
+            const $ = id => document.getElementById(id);
+            const $currentDateDisplay = $('currentDateDisplay');
+            const $totalTime = $('totalTime');
+            const $totalBadge = $('totalBadge');
+            const $saveIndicator = $('saveIndicator');
+            const $historyBody = $('historyBody');
+            const $noHistory = $('noHistory');
+            const $movementList = $('movementList');
+            const $movementSubtotal = $('movementSubtotal');
+            const $movementGoalIcon = $('movementGoalIcon');
+            const $movementCard = $('movementCard');
+            const $goalsSummary = $('goalsSummary');
+            const $habitsSection = $('habitsSection');
+            const $energySelect = $('energySelect');
+            const $energyRating = $('energyRating');
+            const $energyVisualScale = $('energyVisualScale');
+            const $desireSelect = $('desireSelect');
+            const $desireRating = $('desireRating');
+            const $desireVisualScale = $('desireVisualScale');
+            const $restDayCheck = $('restDayCheck');
+            const $feedbackMessage = $('feedbackMessage');
+            const $aimbeastCheck = $('aimbeastCheck');
+            const $aimbeastHours = $('aimbeastHours');
+            const $aimbeastMinutes = $('aimbeastMinutes');
+            const $aimbeastSubtotal = $('aimbeastSubtotal');
+            const $aimbeastItem = $('aimbeastItem');
+            const $aimbeastGoalIcon = $('aimbeastGoalIcon');
+            const $aimbeastRoutinesContainer = $('aimbeastRoutinesContainer');
+            const $addRoutineBtn = $('addRoutineBtn');
+            const $routineSuggestions = $('routineSuggestions');
+            const $dmCheck = $('dmCheck');
+            const $dmCount = $('dmCount');
+            const $dmSubtotal = $('dmSubtotal');
+            const $dmItem = $('dmItem');
+            const $dmGoalIcon = $('dmGoalIcon');
+            const $altCheck = $('altCheck');
+            const $altCount = $('altCount');
+            const $altSubtotal = $('altSubtotal');
+            const $altItem = $('altItem');
+            const $altGoalIcon = $('altGoalIcon');
+            const $rankedCheck = $('rankedCheck');
+            const $rankedCount = $('rankedCount');
+            const $rankedSubtotal = $('rankedSubtotal');
+            const $rankedItem = $('rankedItem');
+            const $rankedGoalIcon = $('rankedGoalIcon');
+            const $timerDisplay = $('timerDisplay');
+            const $timerHabitSelect = $('timerHabitSelect');
+            const $btnTimerStart = $('btnTimerStart');
+            const $btnTimerStop = $('btnTimerStop');
+            const $btnTimerReset = $('btnTimerReset');
+            let $movementChecks = {};
+
+            const $goalsModal = $('goalsModal');
+            const $goalEnableAimbeast = $('goalEnableAimbeast');
+            const $goalAimbeast = $('goalAimbeast');
+            const $goalEnableDM = $('goalEnableDM');
+            const $goalDM = $('goalDM');
+            const $goalEnableComp = $('goalEnableComp');
+            const $goalComp = $('goalComp');
+            const $goalEnableMove = $('goalEnableMove');
+            const $goalMove = $('goalMove');
+            const $heatmapContainer = $('heatmapContainer');
+
+            function getTodayKey() {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            }
+
+            function formatTimeDisplay(seconds) {
+                const h = Math.floor(seconds / 3600);
+                const m = Math.floor((seconds % 3600) / 60);
+                const s = seconds % 60;
+                return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+            }
+
+            function formatCountdown(seconds) {
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+            }
+
+            function updateTimerDisplay() { $timerDisplay.textContent = formatTimeDisplay(timerElapsedSeconds); }
+
+            function startTimer() {
+                if (timerInterval) return;
+                timerStartTime = Date.now() - timerElapsedSeconds * 1000;
+                timerInterval = setInterval(() => {
+                    timerElapsedSeconds = Math.floor((Date.now() - timerStartTime) / 1000);
+                    updateTimerDisplay();
+                }, 200);
+                $btnTimerStart.disabled = true;
+            }
+
+            function stopTimer() {
+                if (!timerInterval) return;
+                clearInterval(timerInterval);
+                timerInterval = null;
+                const elapsedMinutes = timerElapsedSeconds / 60;
+                const habit = $timerHabitSelect.value;
+                const data = getDateData(currentDateKey);
+                if (habit === 'aimbeast') {
+                    const totalMinutes = (data.aimbeast.hours || 0) * 60 + (data.aimbeast.minutes || 0);
+                    const newTotal = totalMinutes + elapsedMinutes;
+                    const hours = Math.floor(newTotal / 60);
+                    const mins = Math.round(newTotal % 60);
+                    data.aimbeast.hours = hours;
+                    data.aimbeast.minutes = mins;
+                    if (newTotal > 0) data.aimbeast.checked = true;
+                } else if (habit === 'deathmatches') {
+                    const additional = Math.round(elapsedMinutes / DM_AVG);
+                    data.deathmatches.count = (data.deathmatches.count || 0) + additional;
+                    if (additional > 0) data.deathmatches.checked = true;
+                } else if (habit === 'altUnrated') {
+                    const additional = Math.round(elapsedMinutes / GAME_AVG);
+                    data.altUnrated.count = (data.altUnrated.count || 0) + additional;
+                    if (additional > 0) data.altUnrated.checked = true;
+                } else if (habit === 'ranked') {
+                    const additional = Math.round(elapsedMinutes / GAME_AVG);
+                    data.ranked.count = (data.ranked.count || 0) + additional;
+                    if (additional > 0) data.ranked.checked = true;
+                }
+                saveDateData(currentDateKey, data);
+                updateUI(data, currentGoals);
+                updateHistory();
+                drawChart();
+                drawHeatmap();
+                flashSaved();
+                resetTimer();
+                $btnTimerStart.disabled = false;
+            }
+
+            function resetTimer() {
+                if (timerInterval) { clearInterval(timerInterval);
+                    timerInterval = null; }
+                timerElapsedSeconds = 0;
+                updateTimerDisplay();
+                $btnTimerStart.disabled = false;
+            }
+
+            function stopMovementCountdown() {
+                if (movementTimer.intervalId) {
+                    clearInterval(movementTimer.intervalId);
+                    movementTimer.intervalId = null;
+                }
+                if (movementTimer.activeKey) {
+                    const btn = document.querySelector(`.movement-timer-btn[data-key="${movementTimer.activeKey}"]`);
+                    if (btn) {
+                        btn.textContent = '▶ Start';
+                        btn.classList.remove('active');
+                    }
+                    const display = document.getElementById(`movement-timer-${movementTimer.activeKey}`);
+                    if (display) display.textContent = '';
+                }
+                movementTimer.activeKey = null;
+                movementTimer.remainingSeconds = 0;
+            }
+
+            function startMovementCountdown(key, totalSeconds) {
+                stopMovementCountdown();
+                movementTimer.activeKey = key;
+                movementTimer.remainingSeconds = totalSeconds;
+                const btn = document.querySelector(`.movement-timer-btn[data-key="${key}"]`);
+                if (btn) {
+                    btn.textContent = '⏹ Stop';
+                    btn.classList.add('active');
+                }
+                const display = document.getElementById(`movement-timer-${key}`);
+                if (display) display.textContent = formatCountdown(movementTimer.remainingSeconds);
+                movementTimer.intervalId = setInterval(() => {
+                    movementTimer.remainingSeconds--;
+                    if (display) display.textContent = formatCountdown(movementTimer.remainingSeconds);
+                    if (movementTimer.remainingSeconds <= 0) {
+                        clearInterval(movementTimer.intervalId);
+                        movementTimer.intervalId = null;
+                        const checkbox = $movementChecks[key];
+                        if (checkbox) {
+                            checkbox.checked = true;
+                            saveAndRefresh();
+                        }
+                        stopMovementCountdown();
+                    }
+                }, 1000);
+            }
+
+            function handleMovementTimerClick(key) {
+                if (movementTimer.activeKey === key) {
+                    stopMovementCountdown();
+                } else {
+                    const item = movementItems.find(i => i.key === key);
+                    if (item) startMovementCountdown(key, item.minutes * 60);
+                }
+            }
+
+            function buildMovementUI() {
+                $movementList.innerHTML = '';
+                $movementChecks = {};
+                movementItems.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'movement-item';
+                    div.id = `movement-item-${item.key}`;
+                    div.innerHTML = `
+                <input type="checkbox" class="custom-checkbox" id="movement-${item.key}" data-key="${item.key}">
+                <span style="flex:1;font-weight:500;font-size:0.85rem;">${item.label}</span>
+                <span class="time-badge">${item.minutes}m</span>
+                <button class="movement-timer-btn" data-key="${item.key}">▶ Start</button>
+                <span class="movement-timer-display" id="movement-timer-${item.key}"></span>
+              `;
+                    $movementList.appendChild(div);
+                    $movementChecks[item.key] = div.querySelector('input');
+                });
+                $movementList.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.movement-timer-btn');
+                    if (btn) handleMovementTimerClick(btn.dataset.key);
+                });
+            }
+
+            function getAllData() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (
+                e) { return {}; } }
+
+            function saveAllData(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+
+            function getDefaultDayData() {
+                const m = {};
+                movementItems.forEach(i => m[i.key] = false);
+                return {
+                    energy: 0,
+                    desire: 0,
+                    restDay: false,
+                    aimbeast: { checked: false, hours: 0, minutes: 0, routines: [] },
+                    deathmatches: { checked: false, count: 0 },
+                    altUnrated: { checked: false, count: 0 },
+                    ranked: { checked: false, count: 0 },
+                    movementRoutine: m
+                };
+            }
+
+            function getDateData(key) {
+                const all = getAllData();
+                const stored = all[key] || {};
+                const def = getDefaultDayData();
+                return {
+                    ...def,
+                    ...stored,
+                    aimbeast: { ...def.aimbeast, ...(stored.aimbeast || {}), routines: stored.aimbeast?.routines ||
+                            [] },
+                    movementRoutine: { ...def.movementRoutine, ...(stored.movementRoutine || {}) }
+                };
+            }
+
+            function saveDateData(key, data) { const all = getAllData();
+                all[key] = data;
+                saveAllData(all); }
+
+            function getDefaultGoals() { return { aimbeast: { enabled: false, value: 30 }, deathmatches: { enabled: false,
+                    value: 5 }, compGames: { enabled: false, value: 5 }, movementRoutine: { enabled: false, value: 30 } }; }
+
+            function loadGoals() { try { const raw = localStorage.getItem(GOALS_KEY); if (raw) { const parsed = JSON.parse(
+                        raw); const def = getDefaultGoals(); for (let k in def) if (parsed[k]) def[k] = parsed[
+                        k]; return def; } } catch (e) {} return getDefaultGoals(); }
+
+            function saveGoals(g) { localStorage.setItem(GOALS_KEY, JSON.stringify(g)); }
+
+            function calcAimbeastTime(d) { return d.aimbeast.checked ? (d.aimbeast.hours || 0) * 60 + (d.aimbeast.minutes ||
+                    0) : 0; }
+
+            function calcDMTime(d) { return d.deathmatches.checked ? (d.deathmatches.count || 0) * DM_AVG : 0; }
+
+            function calcAltTime(d) { return d.altUnrated.checked ? (d.altUnrated.count || 0) * GAME_AVG : 0; }
+
+            function calcRankedTime(d) { return d.ranked.checked ? (d.ranked.count || 0) * GAME_AVG : 0; }
+
+            function calcMovementTime(d) { let t = 0;
+                movementItems.forEach(i => { if (d.movementRoutine?.[i.key]) t += i.minutes; }); return t; }
+
+            function compGamesCount(d) { return (d.altUnrated.checked ? d.altUnrated.count : 0) + (d.ranked.checked ? d
+                    .ranked.count : 0); }
+
+            function buildVisualScales() {
+                [$energyVisualScale, $desireVisualScale].forEach(container => {
+                    container.innerHTML = '';
+                    for (let i = 1; i <= 5; i++) {
+                        const dot = document.createElement('span');
+                        dot.className = 'visual-dot';
+                        dot.dataset.value = i;
+                        container.appendChild(dot);
+                    }
+                });
+            }
+
+            function updateVisualScale(container, value) {
+                const dots = container.querySelectorAll('.visual-dot');
+                let colorClass = '';
+                if (value <= 2) colorClass = 'filled-red';
+                else if (value === 3) colorClass = 'filled-yellow';
+                else if (value >= 4) colorClass = 'filled-green';
+                dots.forEach(dot => {
+                    const val = parseInt(dot.dataset.value);
+                    dot.classList.remove('filled-red', 'filled-yellow', 'filled-green');
+                    if (val <= value) {
+                        dot.classList.add(colorClass);
+                    }
+                });
+            }
+
+            function handleDropdownChange(select, hiddenInput, visualScaleContainer) {
+                const val = parseInt(select.value) || 0;
+                hiddenInput.value = val;
+                updateVisualScale(visualScaleContainer, val);
+                saveAndRefresh();
+            }
+
+            function setDropdownAndScale(select, hiddenInput, visualScaleContainer, value) {
+                select.value = value || 0;
+                hiddenInput.value = value || 0;
+                updateVisualScale(visualScaleContainer, value || 0);
+            }
+
+            function getMindsetFeedback(energy, desire) {
+                if (energy === 0 || desire === 0) return '';
+                const min = Math.min(energy, desire);
+                if (min <= 2) return "Take a full day off. Rest is essential for improvement.";
+                if (min === 3) {
+                    if (energy === 3 && desire >= 4)
+                        return "Low energy but high desire: consider playing ranked on an alt account, but avoid your main. Focus on drills otherwise.";
+                    return "Skip playing ranked today. Do your drills and movement routines to stay sharp.";
+                }
+                if (min >= 4) return "You're in top form! Play ranked and challenge yourself.";
+                return '';
+            }
+
+            function updateUI(data, goals) {
+                setDropdownAndScale($energySelect, $energyRating, $energyVisualScale, data.energy || 0);
+                setDropdownAndScale($desireSelect, $desireRating, $desireVisualScale, data.desire || 0);
+                $restDayCheck.checked = data.restDay || false;
+                $habitsSection.classList.toggle('hidden-section', data.restDay);
+                $feedbackMessage.textContent = getMindsetFeedback(data.energy || 0, data.desire || 0);
+
+                if (!data.restDay) {
+                    $aimbeastCheck.checked = data.aimbeast.checked;
+                    $aimbeastHours.value = data.aimbeast.hours || 0;
+                    $aimbeastMinutes.value = data.aimbeast.minutes || 0;
+                    const aimTime = calcAimbeastTime(data);
+                    $aimbeastSubtotal.textContent = formatTime(aimTime);
+                    const aimGoalMet = goals.aimbeast.enabled && aimTime >= goals.aimbeast.value;
+                    $aimbeastItem.classList.toggle('goal-met-item', aimGoalMet);
+                    $aimbeastItem.classList.toggle('goal-pending-item', !aimGoalMet && data.aimbeast.checked && aimTime >
+                        0 && goals.aimbeast.enabled);
+                    $aimbeastGoalIcon.textContent = aimGoalMet ? '✅' : '';
+                    if (data.aimbeast.checked) { $aimbeastRoutinesContainer.classList.add('visible');
+                        $addRoutineBtn.style.display = 'inline-block'; if ($aimbeastRoutinesContainer.children
+                            .length === 0) renderRoutineInputs(data.aimbeast.routines || []); } else {
+                        $aimbeastRoutinesContainer.classList.remove('visible');
+                        $addRoutineBtn.style.display = 'none';
+                        $aimbeastRoutinesContainer.innerHTML = ''; }
+
+                    $dmCheck.checked = data.deathmatches.checked;
+                    $dmCount.value = data.deathmatches.count || 0;
+                    $dmSubtotal.textContent = formatTime(calcDMTime(data));
+                    const dmGoalMet = goals.deathmatches.enabled && (data.deathmatches.count || 0) >= goals.deathmatches
+                        .value;
+                    $dmItem.classList.toggle('goal-met-item', dmGoalMet);
+                    $dmItem.classList.toggle('goal-pending-item', !dmGoalMet && data.deathmatches.checked && (data
+                        .deathmatches.count || 0) > 0 && goals.deathmatches.enabled);
+                    $dmGoalIcon.textContent = dmGoalMet ? '✅' : '';
+
+                    const altCount = data.altUnrated.checked ? data.altUnrated.count : 0;
+                    const rankedCount = data.ranked.checked ? data.ranked.count : 0;
+                    const compTotal = altCount + rankedCount;
+                    const compGoalMet = goals.compGames.enabled && compTotal >= goals.compGames.value;
+                    $altCheck.checked = data.altUnrated.checked;
+                    $altCount.value = altCount;
+                    $altSubtotal.textContent = formatTime(calcAltTime(data));
+                    $rankedCheck.checked = data.ranked.checked;
+                    $rankedCount.value = rankedCount;
+                    $rankedSubtotal.textContent = formatTime(calcRankedTime(data));
+                    $altItem.classList.toggle('goal-met-item', compGoalMet);
+                    $rankedItem.classList.toggle('goal-met-item', compGoalMet);
+                    $altItem.classList.toggle('goal-pending-item', !compGoalMet && data.altUnrated.checked && altCount >
+                        0 && goals.compGames.enabled);
+                    $rankedItem.classList.toggle('goal-pending-item', !compGoalMet && data.ranked.checked &&
+                        rankedCount > 0 && goals.compGames.enabled);
+                    $altGoalIcon.textContent = compGoalMet ? '✅' : '';
+                    $rankedGoalIcon.textContent = compGoalMet ? '✅' : '';
+
+                    movementItems.forEach(item => { if ($movementChecks[item.key]) $movementChecks[item.key].checked =
+                            !!data.movementRoutine?.[item.key]; });
+                    const moveTime = calcMovementTime(data);
+                    $movementSubtotal.textContent = formatTime(moveTime);
+                    const moveGoalMet = goals.movementRoutine.enabled && moveTime >= goals.movementRoutine.value;
+                    $movementGoalIcon.textContent = moveGoalMet ? '✅' : '';
+                    const allMovementChecked = movementItems.every(item => data.movementRoutine && data.movementRoutine[
+                        item.key] === true);
+                    $movementCard.classList.toggle('all-checked', allMovementChecked);
+                    $movementCard.classList.toggle('goal-met-card', !allMovementChecked && moveGoalMet);
+                    $movementCard.classList.toggle('goal-pending-card', !allMovementChecked && !moveGoalMet && moveTime >
+                        0 && goals.movementRoutine.enabled);
+
+                    const total = aimTime + calcDMTime(data) + calcAltTime(data) + calcRankedTime(data) + moveTime;
+                    $totalTime.textContent = formatTime(total);
+                    $totalBadge.classList.toggle('has-time', total > 0);
+                } else {
+                    $totalTime.textContent = '0m';
+                    $totalBadge.classList.remove('has-time');
+                    $movementCard.classList.remove('all-checked', 'goal-met-card', 'goal-pending-card');
+                }
+
+                const aim2 = data.restDay ? 0 : calcAimbeastTime(data),
+                    dm2 = data.restDay ? 0 : (data.deathmatches.count || 0),
+                    alt2 = data.restDay ? 0 : (data.altUnrated.count || 0),
+                    rnk2 = data.restDay ? 0 : (data.ranked.count || 0),
+                    mov2 = data.restDay ? 0 : calcMovementTime(data);
+                let lines = [];
+                if (goals.compGames.enabled) lines.push(
+                    `🎯 Comp: ${alt2+rnk2}/${goals.compGames.value} ${(alt2+rnk2)>=goals.compGames.value?'✅':''}`);
+                const met = [goals.aimbeast.enabled && aim2 >= goals.aimbeast.value, goals.deathmatches.enabled && dm2 >=
+                    goals.deathmatches.value, goals.movementRoutine.enabled && mov2 >= goals.movementRoutine.value, goals
+                    .compGames.enabled && (alt2 + rnk2) >= goals.compGames.value
+                ].filter(Boolean).length;
+                const totalEnabled = [goals.aimbeast, goals.deathmatches, goals.movementRoutine, goals.compGames].filter(
+                    g => g.enabled).length;
+                if (totalEnabled) lines.push(`🏆 ${met}/${totalEnabled}`);
+                $goalsSummary.innerHTML = lines.map(l => `<span>${l}</span>`).join('');
+            }
+
+            function readUI() {
+                const routines = [];
+                $aimbeastRoutinesContainer.querySelectorAll('input').forEach(i => { const v = i.value.trim(); if (v)
+                        routines.push(v); });
+                const m = {};
+                movementItems.forEach(i => m[i.key] = $movementChecks[i.key]?.checked || false);
+                return {
+                    energy: parseInt($energyRating.value) || 0,
+                    desire: parseInt($desireRating.value) || 0,
+                    restDay: $restDayCheck.checked,
+                    aimbeast: { checked: $aimbeastCheck.checked, hours: parseInt($aimbeastHours.value) || 0,
+                        minutes: parseInt($aimbeastMinutes.value) || 0, routines },
+                    deathmatches: { checked: $dmCheck.checked, count: parseInt($dmCount.value) || 0 },
+                    altUnrated: { checked: $altCheck.checked, count: parseInt($altCount.value) || 0 },
+                    ranked: { checked: $rankedCheck.checked, count: parseInt($rankedCount.value) || 0 },
+                    movementRoutine: m
+                };
+            }
+
+            function saveAndRefresh() {
+                const data = readUI();
+                saveDateData(currentDateKey, data);
+                updateUI(data, currentGoals);
+                updateHistory();
+                drawChart();
+                drawHeatmap();
+                flashSaved();
+            }
+
+            function flashSaved() {
+                $saveIndicator.textContent = '✓ Saved';
+                $saveIndicator.classList.add('saved');
+                clearTimeout($saveIndicator._timeout);
+                $saveIndicator._timeout = setTimeout(() => { $saveIndicator.textContent =
+                        'All data saved locally 💾';
+                    $saveIndicator.classList.remove('saved'); }, 1200);
+            }
+
+            function formatDateDisplay(key) { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d)
+                    .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+
+            function formatShortDate(key) { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d)
+                    .toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+
+            function formatTime(min) { if (min <= 0) return '0m'; const h = Math.floor(min / 60),
+                    m = min % 60; return h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`; }
+
+            function shiftDate(key, days) { const [y, m, d] = key.split('-').map(Number); const dt = new Date(y, m - 1,
+                d);
+                dt.setDate(dt.getDate() + days); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; }
+
+            function goToDate(dateKey) {
+                currentDateKey = dateKey;
+                $currentDateDisplay.textContent = formatDateDisplay(dateKey);
+                const data = getDateData(dateKey);
+                updateUI(data, currentGoals);
+                if (!data.restDay) renderRoutineInputs(data.aimbeast.routines || []);
+                refreshSuggestions();
+                updateHistory();
+                drawChart();
+                drawHeatmap();
+            }
+
+            function openGoalsModal() {
+                $goalEnableAimbeast.checked = currentGoals.aimbeast.enabled;
+                $goalAimbeast.value = currentGoals.aimbeast.value;
+                $goalEnableDM.checked = currentGoals.deathmatches.enabled;
+                $goalDM.value = currentGoals.deathmatches.value;
+                $goalEnableComp.checked = currentGoals.compGames.enabled;
+                $goalComp.value = currentGoals.compGames.value;
+                $goalEnableMove.checked = currentGoals.movementRoutine.enabled;
+                $goalMove.value = currentGoals.movementRoutine.value;
+                $goalsModal.classList.add('open');
+            }
+
+            function closeGoalsModal() { $goalsModal.classList.remove('open'); }
+
+            function saveGoalsFromModal() {
+                currentGoals = {
+                    aimbeast: { enabled: $goalEnableAimbeast.checked, value: parseInt($goalAimbeast.value) || 0 },
+                    deathmatches: { enabled: $goalEnableDM.checked, value: parseInt($goalDM.value) || 0 },
+                    compGames: { enabled: $goalEnableComp.checked, value: parseInt($goalComp.value) || 0 },
+                    movementRoutine: { enabled: $goalEnableMove.checked, value: parseInt($goalMove.value) || 0 }
+                };
+                saveGoals(currentGoals);
+                updateUI(getDateData(currentDateKey), currentGoals);
+                updateHistory();
+                drawHeatmap();
+                closeGoalsModal();
+            }
+
+            function attachListeners() {
+                document.getElementById('btnPrevDay').addEventListener('click', () => goToDate(shiftDate(
+                currentDateKey, -1)));
+                document.getElementById('btnNextDay').addEventListener('click', () => goToDate(shiftDate(
+                currentDateKey, 1)));
+                document.getElementById('btnToday').addEventListener('click', () => goToDate(getTodayKey()));
+
+                $energySelect.addEventListener('change', () => handleDropdownChange($energySelect, $energyRating,
+                    $energyVisualScale));
+                $desireSelect.addEventListener('change', () => handleDropdownChange($desireSelect, $desireRating,
+                    $desireVisualScale));
+
+                $restDayCheck.addEventListener('change', saveAndRefresh);
+                $aimbeastCheck.addEventListener('change', () => {
+                    if ($aimbeastCheck.checked) {
+                        if ((parseInt($aimbeastHours.value) || 0) + (parseInt($aimbeastMinutes.value) || 0) ===
+                            0) $aimbeastMinutes.value = 1;
+                        $aimbeastRoutinesContainer.classList.add('visible');
+                        $addRoutineBtn.style.display = 'inline-block';
+                        if ($aimbeastRoutinesContainer.children.length === 0) addRoutineInput('');
+                    } else {
+                        $aimbeastHours.value = 0;
+                        $aimbeastMinutes.value = 0;
+                        $aimbeastRoutinesContainer.classList.remove('visible');
+                        $addRoutineBtn.style.display = 'none';
+                        $aimbeastRoutinesContainer.innerHTML = '';
+                    }
+                    saveAndRefresh();
+                    refreshSuggestions();
+                });
+                [$aimbeastHours, $aimbeastMinutes].forEach(el => el.addEventListener('input', () => {
+                    if ((parseInt($aimbeastHours.value) || 0) + (parseInt($aimbeastMinutes.value) || 0) >
+                        0) $aimbeastCheck.checked = true;
+                    else if (document.activeElement !== el) $aimbeastCheck.checked = false;
+                    $aimbeastRoutinesContainer.classList.toggle('visible', $aimbeastCheck.checked);
+                    $addRoutineBtn.style.display = $aimbeastCheck.checked ? 'inline-block' : 'none';
+                    saveAndRefresh();
+                }));
+                $aimbeastHours.addEventListener('blur', () => { if ((parseInt($aimbeastHours.value) || 0) + (parseInt(
+                        $aimbeastMinutes.value) || 0) === 0) $aimbeastCheck.checked = false;
+                    saveAndRefresh(); });
+                $aimbeastMinutes.addEventListener('blur', () => { if ((parseInt($aimbeastHours.value) || 0) + (parseInt(
+                        $aimbeastMinutes.value) || 0) === 0) $aimbeastCheck.checked = false;
+                    saveAndRefresh(); });
+                $addRoutineBtn.addEventListener('click', () => { addRoutineInput('');
+                    saveRoutinesOnly();
+                    refreshSuggestions(); });
+
+                $dmCheck.addEventListener('change', () => { if ($dmCheck.checked && (parseInt($dmCount.value) || 0) ===
+                        0) $dmCount.value = 1; if (!$dmCheck.checked) $dmCount.value = 0;
+                    saveAndRefresh(); });
+                $dmCount.addEventListener('input', () => { if ((parseInt($dmCount.value) || 0) > 0) $dmCheck
+                    .checked = true; else if (document.activeElement !== $dmCount) $dmCheck.checked = false;
+                    saveAndRefresh(); });
+                $dmCount.addEventListener('blur', () => { if ((parseInt($dmCount.value) || 0) === 0) $dmCheck
+                    .checked = false;
+                    saveAndRefresh(); });
+
+                $altCheck.addEventListener('change', () => { if ($altCheck.checked && (parseInt($altCount.value) || 0) ===
+                        0) $altCount.value = 1; if (!$altCheck.checked) $altCount.value = 0;
+                    saveAndRefresh(); });
+                $altCount.addEventListener('input', () => { if ((parseInt($altCount.value) || 0) > 0) $altCheck
+                    .checked = true; else if (document.activeElement !== $altCount) $altCheck.checked = false;
+                    saveAndRefresh(); });
+                $altCount.addEventListener('blur', () => { if ((parseInt($altCount.value) || 0) === 0) $altCheck
+                    .checked = false;
+                    saveAndRefresh(); });
+
+                $rankedCheck.addEventListener('change', () => { if ($rankedCheck.checked && (parseInt($rankedCount
+                        .value) || 0) === 0) $rankedCount.value = 1; if (!$rankedCheck.checked) $rankedCount
+                    .value = 0;
+                    saveAndRefresh(); });
+                $rankedCount.addEventListener('input', () => { if ((parseInt($rankedCount.value) || 0) > 0)
+                        $rankedCheck.checked = true; else if (document.activeElement !== $rankedCount) $rankedCheck
+                        .checked = false;
+                    saveAndRefresh(); });
+                $rankedCount.addEventListener('blur', () => { if ((parseInt($rankedCount.value) || 0) === 0)
+                        $rankedCheck.checked = false;
+                    saveAndRefresh(); });
+
+                Object.values($movementChecks).forEach(cb => cb.addEventListener('change', saveAndRefresh));
+                document.getElementById('btnResetDay').addEventListener('click', () => { if (confirm(
+                        `Reset all data for ${formatDateDisplay(currentDateKey)}?`)) { const all = getAllData();
+                        delete all[currentDateKey];
+                        saveAllData(all);
+                        goToDate(currentDateKey);
+                        flashSaved(); } });
+                document.getElementById('btnOpenGoals').addEventListener('click', openGoalsModal);
+                document.getElementById('btnCancelGoals').addEventListener('click', closeGoalsModal);
+                document.getElementById('btnSaveGoals').addEventListener('click', saveGoalsFromModal);
+                $goalsModal.addEventListener('click', e => { if (e.target === $goalsModal) closeGoalsModal(); });
+
+                $btnTimerStart.addEventListener('click', startTimer);
+                $btnTimerStop.addEventListener('click', stopTimer);
+                $btnTimerReset.addEventListener('click', resetTimer);
+            }
+
+            function updateHistory() {
+                const all = getAllData();
+                const today = getTodayKey();
+                const goals = currentGoals;
+                const dates = Object.keys(all).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+                const last7 = [];
+                for (let i = 6; i >= 0; i--) { const d = new Date();
+                    d.setDate(d.getDate() - i); const key =
+                        `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                    if (all[key] || key === today) last7.push(key); else if (dates.includes(key)) last7.push(
+                    key); else if (i <= 1) last7.push(key); }
+                const unique = [...new Set(last7)].sort().reverse();
+                if (!unique.length) { $historyBody.innerHTML = '';
+                    $noHistory.style.display = 'block';
+                    $('historyTable').style.display = 'none'; return; }
+                $noHistory.style.display = 'none';
+                $('historyTable').style.display = 'table';
+                $historyBody.innerHTML = unique.map(dk => {
+                    const data = all[dk] || getDefaultDayData();
+                    const energy = data.energy || 0,
+                        desire = data.desire || 0,
+                        rest = data.restDay;
+                    const aim = rest ? 0 : calcAimbeastTime(data),
+                        dm = rest ? 0 : calcDMTime(data),
+                        alt = rest ? 0 : calcAltTime(data),
+                        rnk = rest ? 0 : calcRankedTime(data),
+                        mov = rest ? 0 : calcMovementTime(data);
+                    const total = aim + dm + alt + rnk + mov;
+                    const altC = rest ? 0 : (data.altUnrated?.count || 0),
+                        rnkC = rest ? 0 : (data.ranked?.count || 0);
+                    const aimGoal = goals.aimbeast.enabled && aim >= goals.aimbeast.value;
+                    const dmGoal = goals.deathmatches.enabled && (data.deathmatches?.count || 0) >= goals
+                        .deathmatches.value;
+                    const compGoal = goals.compGames.enabled && (altC + rnkC) >= goals.compGames.value;
+                    const moveGoal = goals.movementRoutine.enabled && mov >= goals.movementRoutine.value;
+                    const energyCell = energy || '—',
+                        desireCell = desire || '—',
+                        restCell = rest ? '🛌' : '';
+                    if (rest) {
+                        return `<tr><td class="date-col">${formatShortDate(dk)}${dk===today?' <span style="color:var(--accent);font-size:0.7rem;">(today)</span>':''}</td><td>${energyCell}</td><td>${desireCell}</td><td class="rest-day-cell">${restCell}</td><td colspan="6" class="rest-day-cell" style="text-align:center;">Rest day</td></tr>`;
+                    } else {
+                        const aimCell =
+                            `${formatTime(aim)}${aimGoal?'<span class="goal-check">✅</span>':''}`;
+                        const dmCell = `${formatTime(dm)}${dmGoal?'<span class="goal-check">✅</span>':''}`;
+                        const altCell =
+                            `${formatTime(alt)}${compGoal?'<span class="goal-check">✅</span>':''}`;
+                        const rnkCell =
+                            `${formatTime(rnk)}${compGoal?'<span class="goal-check">✅</span>':''}`;
+                        const movCell =
+                            `${formatTime(mov)}${moveGoal?'<span class="goal-check">✅</span>':''}`;
+                        return `<tr><td class="date-col">${formatShortDate(dk)}${dk===today?' <span style="color:var(--accent);font-size:0.7rem;">(today)</span>':''}</td><td>${energyCell}</td><td>${desireCell}</td><td>${restCell}</td><td class="${aim===0?'zero-col':''}${aimGoal?' goal-met-cell':''}">${aimCell}</td><td class="${dm===0?'zero-col':''}${dmGoal?' goal-met-cell':''}">${dmCell}</td><td class="${alt===0?'zero-col':''}${compGoal?' goal-met-cell':''}">${altCell}</td><td class="${rnk===0?'zero-col':''}${compGoal?' goal-met-cell':''}">${rnkCell}</td><td class="${mov===0?'zero-col':''}${moveGoal?' goal-met-cell':''}">${movCell}</td><td class="total-col">${formatTime(total)}</td></tr>`;
+                    }
+                }).join('');
+            }
+
+            function drawChart() {
+                const all = getAllData();
+                const width = 600,
+                    height = 120,
+                    padLeft = 30,
+                    padRight = 20,
+                    padTop = 15,
+                    padBottom = 20;
+                const chartW = width - padLeft - padRight;
+                const chartH = height - padTop - padBottom;
+                const days = [];
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    days.push(
+                        `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+                        );
+                }
+                const points = days.map(dk => { const data = all[dk] || {}; return { energy: data.energy || 0, desire: data
+                            .desire || 0 }; });
+                const xStep = chartW / (days.length - 1);
+                const yScale = val => padTop + chartH - (val / 5 * chartH);
+                const energyPath = points.map((p, i) =>
+                    `${i===0?'M':'L'} ${padLeft + i*xStep} ${yScale(p.energy)}`).join(' ');
+                const desirePath = points.map((p, i) =>
+                    `${i===0?'M':'L'} ${padLeft + i*xStep} ${yScale(p.desire)}`).join(' ');
+                let circles = '';
+                points.forEach((p, i) => { const x = padLeft + i * xStep; if (p.energy > 0) circles +=
+                        `<circle cx="${x}" cy="${yScale(p.energy)}" r="3" fill="#58a6ff"/>`; if (p.desire > 0)
+                        circles +=
+                        `<circle cx="${x}" cy="${yScale(p.desire)}" r="3" fill="#f0883e"/>`; });
+                $('trendChart').innerHTML = `
+            <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${height-padBottom}" stroke="#30363d" stroke-width="1"/>
+            <line x1="${padLeft}" y1="${height-padBottom}" x2="${width-padRight}" y2="${height-padBottom}" stroke="#30363d" stroke-width="1"/>
+            <text x="${padLeft-5}" y="${padTop-3}" fill="#8b949e" font-size="8">5</text>
+            <text x="${padLeft-5}" y="${yScale(3)}" fill="#8b949e" font-size="8">3</text>
+            <text x="${padLeft-5}" y="${height-padBottom+2}" fill="#8b949e" font-size="8">0</text>
+            <polyline points="${energyPath}" fill="none" stroke="#58a6ff" stroke-width="2"/>
+            <polyline points="${desirePath}" fill="none" stroke="#f0883e" stroke-width="2"/>
+            ${circles}
+          `;
+            }
+
+            function drawHeatmap() {
+                const all = getAllData();
+                const today = new Date();
+                const days = [];
+                for (let i = 29; i >= 0; i--) { const d = new Date(today);
+                    d.setDate(d.getDate() - i);
+                    days.push(
+                        `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+                        ); }
+                const firstDate = new Date(days[0] + 'T00:00:00');
+                const startDayOfWeek = firstDate.getDay();
+                let html =
+                    '<div style="font-weight:600; text-align:center;">Mon</div><div style="font-weight:600; text-align:center;">Tue</div><div style="font-weight:600; text-align:center;">Wed</div><div style="font-weight:600; text-align:center;">Thu</div><div style="font-weight:600; text-align:center;">Fri</div><div style="font-weight:600; text-align:center;">Sat</div><div style="font-weight:600; text-align:center;">Sun</div>';
+                let firstDayCol = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
+                for (let i = 0; i < firstDayCol; i++) html +=
+                    '<div class="heatmap-cell" style="visibility:hidden;"></div>';
+                days.forEach(dateKey => {
+                    const data = all[dateKey] || getDefaultDayData();
+                    const totalMin = data.restDay ? 0 : (calcAimbeastTime(data) + calcDMTime(data) +
+                        calcAltTime(data) + calcRankedTime(data) + calcMovementTime(data));
+                    const color = getTimeColor(totalMin);
+                    const shortDate = new Date(dateKey + 'T00:00:00').toLocaleDateString('en-US', { month: 'short',
+                        day: 'numeric' });
+                    html +=
+                        `<div class="heatmap-cell" style="background:${color}" data-tooltip="${shortDate}: ${formatTime(totalMin)}"></div>`;
+                });
+                $heatmapContainer.innerHTML = html;
+            }
+
+            function getTimeColor(minutes) {
+                if (minutes === 0) return '#1c2129';
+                if (minutes <= 30) return '#0e4429';
+                if (minutes <= 60) return '#006d32';
+                if (minutes <= 120) return '#26a641';
+                return '#39d353';
+            }
+
+            function getAllUniqueRoutines() {
+                const all = getAllData();
+                const set = new Set();
+                Object.values(all).forEach(d => { if (d.aimbeast?.routines) d.aimbeast.routines.forEach(r => { if (r
+                        .trim()) set.add(r.trim()); }); });
+                return [...set].sort();
+            }
+
+            function refreshSuggestions() {
+                $routineSuggestions.innerHTML = '';
+                getAllUniqueRoutines().forEach(r => { const opt = document.createElement('option');
+                    opt.value = r;
+                    $routineSuggestions.appendChild(opt); });
+            }
+
+            function renderRoutineInputs(routines) {
+                $aimbeastRoutinesContainer.innerHTML = '';
+                if (!routines?.length) addRoutineInput('');
+                else routines.forEach(r => addRoutineInput(r));
+            }
+
+            function addRoutineInput(value = '') {
+                const row = document.createElement('div');
+                row.className = 'routine-row';
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.value = value;
+                inp.placeholder = 'Routine';
+                inp.maxLength = 120;
+                inp.setAttribute('list', 'routineSuggestions');
+                const rm = document.createElement('button');
+                rm.className = 'remove-routine-btn';
+                rm.textContent = '×';
+                rm.addEventListener('click', () => { row.remove();
+                    saveRoutinesOnly();
+                    refreshSuggestions(); });
+                inp.addEventListener('input', saveRoutinesOnly);
+                inp.addEventListener('change', refreshSuggestions);
+                row.appendChild(inp);
+                row.appendChild(rm);
+                $aimbeastRoutinesContainer.appendChild(row);
+            }
+
+            function saveRoutinesOnly() {
+                const routines = [];
+                $aimbeastRoutinesContainer.querySelectorAll('input').forEach(i => { const v = i.value.trim(); if (v)
+                        routines.push(v); });
+                const all = getAllData();
+                const cur = all[currentDateKey] || getDefaultDayData();
+                cur.aimbeast.routines = routines;
+                saveDateData(currentDateKey, cur);
+                flashSaved();
+            }
+
+            function init() {
+                buildMovementUI();
+                buildVisualScales();
+                currentGoals = loadGoals();
+                goToDate(getTodayKey());
+                refreshSuggestions();
+                attachListeners();
+                updateHistory();
+                drawChart();
+                drawHeatmap();
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+        })();
+    </script>
+</body>
+</html>
